@@ -1,0 +1,21 @@
+{
+  "name": "machine-reputation-credit-bureau",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trust layer for machine reputation and credit on peaq",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "lint": "pnpm -r run lint",
+    "clean": "pnpm -r run clean",
+    "example:quickstart": "node examples/quickstart.mjs",
+    "example:sdk": "node examples/sdk-client.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "devDependencies": {
+    "@mrcb/sdk": "workspace:*"
+  }
+}

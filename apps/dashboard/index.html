@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Machine Reputation & Credit Bureau — Smarter, Fairer Lending for DePIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --surface: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+      font-size: 16px;
+      min-height: 100vh;
+      /* Darker tint + wave-like motion */
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 20%, #7c3aed 40%, #5b21b6 60%, #4338ca 80%, #6366f1 100%);
+      background-size: 400% 400%;
+      background-attachment: fixed;
+      animation: bg-wave 12s ease-in-out infinite;
+      position: relative;
+      overflow-x: hidden;
+    }
+    @keyframes bg-wave {
+      0%, 100% { background-position: 0% 50%; }
+      25% { background-position: 100% 80%; }
+      50% { background-position: 100% 50%; }
+      75% { background-position: 0% 20%; }
+    }
+    .bg-animation {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-animation .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+    }
+    .bg-animation .orb-1 {
+      width: 60vmax; height: 60vmax;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.6) 0%, rgba(99, 102, 241, 0.2) 50%, transparent 70%);
+      opacity: 0.9;
+      top: 10%; left: 10%;
+      animation: float1 20s ease-in-out infinite;
+    }
+    .bg-animation .orb-2 {
+      width: 50vmax; height: 50vmax;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.55) 0%, rgba(139, 92, 246, 0.18) 50%, transparent 70%);
+      opacity: 0.85;
+      top: 50%; left: 60%;
+      animation: float2 24s ease-in-out infinite;
+    }
+    .bg-animation .orb-3 {
+      width: 45vmax; height: 45vmax;
+      background: radial-gradient(circle, rgba(67, 56, 202, 0.5) 0%, rgba(59, 130, 246, 0.15) 50%, transparent 70%);
+      opacity: 0.85;
+      top: 60%; left: 5%;
+      animation: float3 22s ease-in-out infinite;
+    }
+    .bg-animation .orb-4 {
+      width: 40vmax; height: 40vmax;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.55) 0%, rgba(124, 58, 237, 0.2) 50%, transparent 70%);
+      opacity: 0.85;
+      top: 15%; left: 55%;
+      animation: float4 18s ease-in-out infinite;
+    }
+    .bg-animation .orb-5 {
+      width: 35vmax; height: 35vmax;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.5) 0%, rgba(79, 70, 229, 0.15) 50%, transparent 70%);
+      opacity: 0.8;
+      top: 70%; left: 70%;
+      animation: float5 26s ease-in-out infinite;
+    }
+    @keyframes float1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(12%, -10%) scale(1.08); }
+      50% { transform: translate(-8%, 12%) scale(0.96); }
+      75% { transform: translate(10%, 6%) scale(1.04); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(-12%, 8%) scale(1.1); }
+      66% { transform: translate(8%, -8%) scale(0.94); }
+    }
+    @keyframes float3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(8%, 10%) scale(1.05); }
+      50% { transform: translate(-10%, -8%) scale(0.98); }
+      75% { transform: translate(-6%, 10%) scale(1.06); }
+    }
+    @keyframes float4 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-10%, -8%) scale(1.12); }
+    }
+    @keyframes float5 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(8%, 8%) scale(0.92); }
+      66% { transform: translate(-8%, -4%) scale(1.08); }
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ========== LANDING — Professional header & hero ========== */
+    #landing { min-height: 100vh; position: relative; z-index: 1; }
+    .header-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .topnav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; max-width: 1200px; margin: 0 auto;
+      min-height: 72px; gap: 48px;
+    }
+    .topnav .brand-wrap {
+      display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit;
+      transition: opacity 0.2s ease;
+    }
+    .topnav .brand-wrap:hover { text-decoration: none; opacity: 0.9; }
+    .topnav .logo-mark {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(145deg, #4f46e5 0%, #6366f1 50%, #7c3aed 100%);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 2px 12px rgba(79, 70, 229, 0.35), 0 1px 0 rgba(255,255,255,0.2) inset;
+    }
+    .topnav .logo-mark svg { width: 24px; height: 24px; fill: #fff; }
+    .topnav .brand-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .topnav .brand {
+      font-weight: 700; font-size: 1.3125rem; letter-spacing: -0.04em; line-height: 1.2;
+      color: #0f172a;
+    }
+    .topnav .brand span { color: #4f46e5; }
+    .topnav .tagline {
+      font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em;
+      color: #64748b;
+    }
+    .topnav .links {
+      display: flex; align-items: center; gap: 2px;
+    }
+    .topnav .links a {
+      color: #64748b; font-weight: 500; font-size: 0.9375rem; letter-spacing: 0.01em;
+      padding: 10px 18px; border-radius: 10px; text-decoration: none;
+      transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+    .topnav .links a:hover {
+      color: #4f46e5; background: rgba(79, 70, 229, 0.08); text-decoration: none;
+    }
+    .topnav .links a#navDocs {
+      color: #4f46e5; font-weight: 600;
+      background: rgba(79, 70, 229, 0.06); border: 1px solid rgba(79, 70, 229, 0.2);
+    }
+    .topnav .links a#navDocs:hover {
+      background: rgba(79, 70, 229, 0.12); border-color: rgba(79, 70, 229, 0.35);
+    }
+    .topnav .links .sep {
+      width: 1px; height: 18px; background: rgba(0,0,0,0.08); margin: 0 8px; border-radius: 1px;
+    }
+    .topnav .cta {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #fff; padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 0.9375rem;
+      border: none; cursor: pointer;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+      transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+    .topnav .cta:hover {
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.45);
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+    }
+    @media (max-width: 900px) {
+      .topnav { padding: 0 24px; gap: 24px; min-height: 64px; }
+      .topnav .links a:not(.cta) { padding: 8px 12px; font-size: 0.875rem; }
+    }
+
+    /* ----- Primary & secondary buttons (more alive: gradient flow, glow pulse, shimmer) ----- */
+    .btn-primary, .hero .btn, .compliance .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 33%, #a855f7 66%, #7c3aed 100%);
+      background-size: 300% 300%;
+      color: #fff; padding: 18px 36px; border-radius: 14px; font-weight: 700; font-size: 1.0625rem;
+      border: none; cursor: pointer; text-decoration: none;
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.5), 0 0 0 1px rgba(255,255,255,.25) inset;
+      animation: btn-glow 2.5s ease-in-out infinite, btn-gradient 4s ease infinite;
+      transition: transform .25s ease, box-shadow .25s ease;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::before, .hero .btn::before, .compliance .btn::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.3) 45%, transparent 55%);
+      transform: translateX(-100%); animation: btn-shimmer 2.8s ease-in-out infinite;
+    }
+    .btn-primary:hover, .hero .btn:hover, .compliance .btn:hover {
+      animation: none;
+      box-shadow: 0 14px 44px rgba(99, 102, 241, 0.6), 0 0 0 1px rgba(255,255,255,.4) inset;
+      transform: translateY(-3px) scale(1.02);
+      text-decoration: none; color: #fff;
+      background-position: 100% 50%;
+    }
+    .btn-primary:hover::before, .hero .btn:hover::before, .compliance .btn:hover::before { animation: none; transform: translateX(100%); transition: transform .5s ease; }
+    .hero .btn {
+      padding: 18px 36px; font-size: 1.0625rem; border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      box-shadow: 0 4px 20px rgba(79, 70, 229, 0.4), 0 1px 0 rgba(255,255,255,0.15) inset;
+      animation: none;
+    }
+    .hero .btn:hover {
+      box-shadow: 0 8px 28px rgba(79, 70, 229, 0.5), 0 1px 0 rgba(255,255,255,0.2) inset;
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+    }
+    .hero .btn::before { display: none; }
+    @keyframes btn-glow { 0%, 100% { box-shadow: 0 10px 40px rgba(99, 102, 241, 0.5), 0 0 0 1px rgba(255,255,255,.3) inset; } 50% { box-shadow: 0 12px 52px rgba(99, 102, 241, 0.7), 0 0 0 1px rgba(255,255,255,.35) inset; } }
+    @keyframes btn-gradient { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+    .btn-outline, .hero .btn-outline, .compliance .btn-outline {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: rgba(255,255,255,.95); color: #4f46e5; padding: 18px 36px; border-radius: 12px;
+      font-weight: 600; font-size: 1rem; border: 1px solid rgba(79, 70, 229, 0.4);
+      cursor: pointer; text-decoration: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      transition: transform .2s, box-shadow .2s, background .2s, color .2s, border-color .2s;
+    }
+    .hero .btn-outline { animation: none; }
+    .btn-outline:hover, .hero .btn-outline:hover, .compliance .btn-outline:hover {
+      background: #4f46e5; color: #fff; border-color: #4f46e5;
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.4);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .hero .btn-outline { padding: 18px 36px; font-size: 1rem; border-radius: 12px; }
+
+    .hero {
+      text-align: center; padding: 100px 32px 88px; max-width: 720px; margin: 0 auto;
+    }
+    .hero .eyebrow {
+      display: inline-block; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #e0e7ff; margin-bottom: 20px; padding: 6px 14px; border-radius: 100px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 5.5vw, 3.25rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.12;
+      margin: 0 0 24px; color: #ffffff;
+    }
+    .hero h1 .gradient { color: #ffffff; background: none; -webkit-text-fill-color: inherit; }
+    .hero .hero-desc {
+      font-size: 1.1875rem; color: rgba(255, 255, 255, 0.88); line-height: 1.65; max-width: 520px; margin: 0 auto 40px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    .hero .btns { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: center; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1000px; margin: 0 auto 80px; padding: 0 24px; }
+    @media (max-width: 768px) { .pillars { grid-template-columns: 1fr; } }
+    .pillar { text-align: center; padding: 36px 28px; background: rgba(255,255,255,.9); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 20px; box-shadow: 0 8px 40px rgba(0,0,0,.08), 0 0 0 1px rgba(255,255,255,.5) inset; transition: transform .25s ease, box-shadow .25s ease; }
+    .pillar:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(99, 102, 241, 0.12), 0 0 0 1px rgba(255,255,255,.6) inset; }
+    .pillar h3 { font-size: 1.25rem; font-weight: 800; margin: 0 0 14px; background: linear-gradient(135deg, #0f172a, #4f46e5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.02em; }
+    .pillar p { font-size: 0.9375rem; color: var(--text-secondary); margin: 0; line-height: 1.55; }
+
+    .stats-bar { background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(12px); padding: 48px 24px; margin-bottom: 80px; border-top: 1px solid rgba(255,255,255,0.2); border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .stats-bar .inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: center; }
+    @media (max-width: 768px) { .stats-bar .inner { grid-template-columns: 1fr; } }
+    .stats-bar .stat { font-size: 2.5rem; font-weight: 800; color: #ffffff; letter-spacing: -0.03em; margin-bottom: 6px; text-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+    .stats-bar .stat-label { font-size: 0.875rem; color: rgba(255, 255, 255, 0.85); font-weight: 500; }
+
+    .section { max-width: 1000px; margin: 0 auto 80px; padding: 0 24px; }
+    .section h2 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 24px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+    .section p { color: rgba(255, 255, 255, 0.9); margin: 0 0 16px; font-size: 1rem; }
+    .section ul { margin: 0; padding-left: 24px; color: rgba(255, 255, 255, 0.9); }
+    .section ul li { margin-bottom: 10px; }
+    .section .card-wrap { background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,.08); margin-top: 24px; }
+    .section .card-wrap p { color: var(--text-secondary); }
+
+    .compliance { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px); padding: 64px 24px; margin-bottom: 80px; border-top: 1px solid rgba(255,255,255,0.2); border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .compliance .inner { max-width: 700px; margin: 0 auto; text-align: center; }
+    .compliance h2 { font-size: 1.5rem; font-weight: 700; margin: 0 0 16px; color: #ffffff; }
+    .compliance p { color: rgba(255, 255, 255, 0.9); margin: 0 0 24px; }
+    .compliance .inner .btns { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+
+    .testimonial { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); padding: 64px 24px; margin-bottom: 80px; border-top: 1px solid rgba(255,255,255,0.2); border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .testimonial .inner { max-width: 720px; margin: 0 auto; }
+    .testimonial blockquote { font-size: 1.25rem; font-weight: 500; line-height: 1.6; color: #ffffff; margin: 0 0 24px; }
+    .testimonial .cite { font-size: 0.9375rem; color: rgba(255, 255, 255, 0.85); }
+    .testimonial .cite strong { color: #ffffff; }
+    .testimonial .stat { display: inline-block; margin-top: 16px; padding: 8px 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; font-size: 0.875rem; font-weight: 600; color: #e0e7ff; }
+
+    .timeline { max-width: 1000px; margin: 0 auto 80px; padding: 0 24px; }
+    .timeline h2 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 40px; color: #ffffff; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .timeline .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    @media (max-width: 900px) { .timeline .steps { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .timeline .steps { grid-template-columns: 1fr; } }
+    .timeline .step { background: rgba(255,255,255,.9); backdrop-filter: blur(16px); border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 20px; padding: 32px 24px; text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,.07), 0 0 0 1px rgba(255,255,255,.5) inset; position: relative; transition: transform .25s ease, box-shadow .25s ease; }
+    .timeline .step:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(99, 102, 241, 0.1), 0 0 0 1px rgba(255,255,255,.6) inset; }
+    .timeline .step-num { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border-radius: 14px; font-weight: 800; font-size: 1.25rem; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4); }
+    .timeline .step h3 { font-size: 1rem; font-weight: 600; margin: 0 0 8px; color: var(--text); }
+    .timeline .step p { font-size: 0.875rem; color: var(--text-secondary); margin: 0; line-height: 1.5; }
+    .timeline .step .step-meta { font-size: 0.75rem; color: var(--muted); margin-top: 12px; }
+
+    .footer { border-top: 1px solid rgba(255,255,255,0.25); padding: 32px 24px; max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 0.875rem; color: rgba(255, 255, 255, 0.85); background: rgba(0,0,0,0.15); backdrop-filter: blur(12px); }
+    .footer a { color: #e0e7ff; }
+    .footer a:hover { color: #ffffff; }
+
+    /* ========== APP (Dashboard) ========== */
+    #app { display: none; min-height: 100vh; position: relative; z-index: 1; }
+    #app.visible { display: flex; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 0; flex-shrink: 0; }
+    .sidebar .logo { padding: 0 20px 24px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .sidebar .logo h1 { font-size: 1rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; color: var(--text); }
+    .sidebar .logo p { font-size: 0.75rem; color: var(--muted); margin: 4px 0 0; }
+    .sidebar nav a { display: flex; align-items: center; padding: 10px 20px; color: var(--text-secondary); text-decoration: none; font-weight: 500; transition: color .15s, background .15s; font-size: 0.9375rem; }
+    .sidebar nav a:hover { color: var(--text); background: rgba(0,0,0,.04); }
+    .sidebar nav a.active { color: var(--accent); background: rgba(99,102,241,.08); }
+    .sidebar .api-status { padding: 12px 20px; margin: 16px 20px 0; border-radius: 8px; background: var(--card); border: 1px solid var(--border); font-size: 0.8125rem; color: var(--text-secondary); }
+    .sidebar .api-status .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+    .sidebar .api-status.ok .dot { background: var(--green); }
+    .sidebar .api-status.err .dot { background: var(--red); }
+    .main { flex: 1; padding: 32px; max-width: 1200px; margin: 0 auto; width: 100%; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(12px); }
+    .main h2 { font-size: 1.375rem; font-weight: 700; margin: 0 0 24px; letter-spacing: -0.02em; color: var(--text); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+    .card h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 16px; color: var(--text-secondary); }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .kpi .value { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+    .kpi .label { font-size: 0.8125rem; color: var(--muted); margin-top: 4px; }
+    label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 0.8125rem; font-weight: 500; }
+    input, select { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 0.9375rem; margin-bottom: 12px; font-family: inherit; transition: border-color .2s, box-shadow .2s; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15); }
+    button { width: 100%; padding: 14px 20px; border-radius: 12px; font-weight: 700; font-size: 1rem; font-family: inherit; cursor: pointer; transition: transform .2s, box-shadow .2s; position: relative; overflow: hidden; }
+    .main button:not(.secondary) {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%); background-size: 200% 200%;
+      color: #fff; border: none;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+      animation: main-btn-glow 2.5s ease-in-out infinite;
+    }
+    .main button:not(.secondary)::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.2) 50%, transparent 100%);
+      transform: translateX(-100%); animation: btn-shimmer 3.5s ease-in-out infinite;
+    }
+    .main button:not(.secondary):hover { animation: none; box-shadow: 0 8px 32px rgba(99, 102, 241, 0.55); transform: translateY(-2px) scale(1.02); background-position: 100% 50%; }
+    @keyframes main-btn-glow { 0%, 100% { box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4); } 50% { box-shadow: 0 6px 28px rgba(99, 102, 241, 0.55); } }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    button.secondary { background: var(--surface); color: var(--text); border: 2px solid var(--border); }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:hover { background: var(--bg-subtle); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+    .badge-A { background: rgba(5,150,105,.15); color: var(--green); }
+    .badge-B { background: rgba(37,99,235,.15); color: var(--blue); }
+    .badge-C { background: rgba(217,119,6,.15); color: var(--amber); }
+    .badge-D { background: rgba(220,38,38,.15); color: var(--red); }
+    .badge-Low { background: rgba(5,150,105,.15); color: var(--green); }
+    .badge-Medium { background: rgba(217,119,6,.15); color: var(--amber); }
+    .badge-High { background: rgba(220,38,38,.15); color: var(--red); }
+    .badge-VeryHigh { background: rgba(220,38,38,.25); color: var(--red); }
+    .out { white-space: pre-wrap; word-break: break-all; font-size: 0.8125rem; background: var(--surface); padding: 12px; border-radius: 8px; margin-top: 8px; max-height: 220px; overflow: auto; color: var(--text); }
+    .ok { color: var(--green); }
+    .err { color: var(--red); }
+    .hidden { display: none !important; }
+    .mb-0 { margin-bottom: 0; }
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--muted); font-size: 0.9375rem; }
+    .empty-state p { margin: 0 0 8px; }
+    .link { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .link:hover { text-decoration: underline; }
+    .explain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .explain-grid { grid-template-columns: 1fr; } }
+    .explain-section { background: var(--surface); border-radius: 8px; padding: 16px; }
+    .explain-section h4 { font-size: 0.8125rem; margin: 0 0 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .explain-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.875rem; }
+    .explain-row .key { color: var(--text-secondary); }
+    .explain-row .val { font-weight: 600; color: var(--text); }
+    .back-link { display: inline-flex; align-items: center; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; margin-bottom: 16px; }
+    .back-link:hover { color: var(--accent); }
+    .model-card { font-size: 0.8125rem; color: var(--text-secondary); }
+    .model-card strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="bg-animation" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="orb orb-5"></div>
+  </div>
+  <!-- ========== LANDING ========== -->
+  <div id="landing">
+    <header class="header-bar">
+      <nav class="topnav">
+        <a href="#" class="brand-wrap" id="landingLogo">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18l6.9 3.45L12 11.09 5.1 7.63 12 4.18zM4 8.82l7 3.5v7.36l-7-3.5V8.82zm9 10.86v-7.36l7-3.5v7.36l-7 3.5z"/></svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand">MRC <span>Bureau</span></span>
+            <span class="tagline">Lending Intelligence</span>
+          </span>
+        </a>
+        <div class="links">
+          <a href="#product">Product</a>
+          <a href="#how">How it works</a>
+          <a href="#timeline">See how we work</a>
+          <a href="#compliance">Compliance</a>
+          <span class="sep"></span>
+          <a href="docs.html" id="navDocs">Read the docs</a>
+          <button class="cta" id="openDashboardBtn">Open dashboard</button>
+        </div>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">Machine reputation & credit for DePIN</p>
+      <h1><span class="gradient">Smarter, fairer machine reputation & credit</span></h1>
+      <p class="hero-desc">Accurately assess machines with explainable scoring and DePIN-ready infrastructure. The trust layer that lets real-world machines access capital.</p>
+      <div class="btns">
+        <a href="#" class="btn" id="heroCta">Open dashboard <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        <a href="docs.html" class="btn-outline" id="heroDocs">Read the docs</a>
+      </div>
+    </section>
+
+    <section class="pillars" id="product">
+      <div class="pillar">
+        <h3>Smart</h3>
+        <p>Versioned algorithm with reliability, risk, and credit outputs. Contribution breakdown for every score so you see exactly how uptime, acceptance, utilization, and tasks drive results.</p>
+      </div>
+      <div class="pillar">
+        <h3>More fair</h3>
+        <p>Explainable AI by design—no black box. Transparency and auditability for compliance and fair lending. Bias-reducing, consistent scoring across machines.</p>
+      </div>
+      <div class="pillar">
+        <h3>Efficient</h3>
+        <p>REST API, SDK, and dashboard. Register machines, ingest events, compute scores in one flow. Integrate with little to no IT burden.</p>
+      </div>
+    </section>
+
+    <section class="stats-bar">
+      <div class="inner">
+        <div><div class="stat">Versioned</div><div class="stat-label">Algorithm & weights per score</div></div>
+        <div><div class="stat">Explainable</div><div class="stat-label">Reliability & risk contributions</div></div>
+        <div><div class="stat">DePIN-ready</div><div class="stat-label">API, SDK, chain indexer</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <h2>Create a durable lending business with intelligent decisioning</h2>
+      <p><strong>Decision confidently with more data, better math.</strong> Assess machines with transparent, versioned scoring and expand access to capital without increasing risk.</p>
+      <ul>
+        <li>Reliability score (0–100), performance grade (A–D), and risk category (Low to Very high)</li>
+        <li>Credit limit suggestion and insurance multiplier from revenue and risk</li>
+        <li>Machine passport: identity, operator, and track record in one place</li>
+      </ul>
+      <div class="card-wrap">
+        <p style="margin:0;"><strong>Increase fair access with explainable scoring.</strong> Every score can return a contribution breakdown—uptime, acceptance, utilization, tasks, and risk factors—so lenders and auditors can verify and trust outcomes.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Deliver more decisions faster</h2>
+      <p>REST API for scores, machines, and events. SDK for dApps. Static dashboard for operators and analysts. Optional on-chain score anchors and chain indexer for machine identity.</p>
+      <ul>
+        <li>Register machines and ingest events via API or indexer</li>
+        <li>Compute score with optional explainability in one request</li>
+        <li>View portfolio KPIs, machine list, and score history in the dashboard</li>
+      </ul>
+    </section>
+
+    <section class="testimonial">
+      <div class="inner">
+        <blockquote>“MRC Bureau gives us a single source of truth for machine reputation. We can score devices, see exactly why a grade changed, and onboard new DePIN operators without reinventing the wheel. The explainability is what makes it compliant and trustworthy.”</blockquote>
+        <p class="cite"><strong>DePIN Lending Team</strong> — Machine capital & underwriting</p>
+        <span class="stat">Explainable scores · Versioned algorithm</span>
+      </div>
+    </section>
+
+    <section class="timeline" id="timeline">
+      <h2>See how we work</h2>
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <h3>Connect</h3>
+          <p>Point the dashboard or your app to the MRC Bureau API. Zero IT lift for the static dashboard.</p>
+          <div class="step-meta">API base URL</div>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <h3>Register machines</h3>
+          <p>Add machine passports via the API or chain indexer. Identity, operator, and capabilities in one place.</p>
+          <div class="step-meta">POST /v1/machines/register</div>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <h3>Compute scores</h3>
+          <p>Send performance (and optional events). Get reliability, grade, risk, and credit suggestion—with optional explanation.</p>
+          <div class="step-meta">POST /v1/scores/compute?explain=true</div>
+        </div>
+        <div class="step">
+          <span class="step-num">4</span>
+          <h3>Monitor & integrate</h3>
+          <p>Use the dashboard for portfolio KPIs and machine detail, or integrate via SDK into your lending flow.</p>
+          <div class="step-meta">Dashboard · SDK</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="compliance" id="compliance">
+      <div class="inner">
+        <h2>A commitment to transparency</h2>
+        <p>MRC Bureau is built for explainability and compliance. Algorithm version is stored with every score. Weights and thresholds are documented. Contribution breakdowns support audits and fair lending review.</p>
+        <div class="btns">
+          <button class="btn" id="complianceCta">Open dashboard</button>
+          <a href="docs.html" class="btn-outline" id="complianceDocs">Read the docs</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Machine Reputation & Credit Bureau — Trust layer for DePIN</span>
+      <div>
+        <a href="docs.html" id="footerDocs">Read the docs</a>
+        <span style="margin:0 8px;">·</span>
+        <a href="#" id="footerDashboard">Dashboard</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========== APP: Dashboard ========== -->
+  <div id="app" class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>MRC Bureau</h1>
+        <p>Lending Intelligence</p>
+      </div>
+      <nav>
+        <a href="#" id="navHome">Home</a>
+        <a href="#" id="navOverview" class="active">Overview</a>
+        <a href="#" id="navList">Machines</a>
+        <a href="#" id="navRegister">Register machine</a>
+      </nav>
+      <div id="apiStatus" class="api-status">
+        <span class="dot"></span><span id="apiStatusText">Checking…</span>
+      </div>
+    </aside>
+    <main class="main">
+      <div id="viewOverview">
+        <h2>Overview</h2>
+        <div class="kpi-row" id="overviewKpis">
+          <div class="kpi"><div class="value" id="kpiMachines">—</div><div class="label">Registered machines</div></div>
+          <div class="kpi"><div class="value" id="kpiGradeA">—</div><div class="label">Grade A</div></div>
+          <div class="kpi"><div class="value" id="kpiLowRisk">—</div><div class="label">Low risk</div></div>
+          <div class="kpi"><div class="value" id="kpiHighRisk">—</div><div class="label">High / Very high risk</div></div>
+        </div>
+        <div class="card">
+          <h3>Model & explainability</h3>
+          <p class="model-card">Algorithm version is stored with every score. Use <strong>Compute score</strong> on a machine detail page to see reliability and risk factor contributions. Weights: uptime 35%, acceptance 25%, utilization 20%, tasks 20%.</p>
+        </div>
+        <div class="card">
+          <h3>Quick actions</h3>
+          <p style="margin:0;color:var(--text-secondary);font-size:0.875rem;">Go to <a href="#" class="link" id="linkMachines">Machines</a> to view all devices and scores, or <a href="#" class="link" id="linkRegister">Register machine</a> to add a new machine.</p>
+        </div>
+      </div>
+
+      <div id="viewList" class="hidden">
+        <h2>Machines</h2>
+        <div class="card">
+          <p id="listStatus" class="muted">Loading…</p>
+          <table id="machinesTable" class="hidden">
+            <thead><tr><th>Machine ID</th><th>Manufacturer</th><th>Model</th><th>Operator</th><th>Score</th><th>Grade</th><th>Risk</th><th></th></tr></thead>
+            <tbody id="machinesTbody"></tbody>
+          </table>
+          <div id="listEmpty" class="empty-state hidden">
+            <p>No machines registered yet.</p>
+            <a href="#" class="link" id="listEmptyRegister">Register your first machine</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewRegister" class="hidden">
+        <h2>Register machine</h2>
+        <div class="card">
+          <label>Machine ID</label>
+          <input id="regMachineId" placeholder="e.g. device-001" />
+          <label>Manufacturer</label>
+          <input id="regManufacturer" placeholder="Manufacturer name" />
+          <label>Model</label>
+          <input id="regModel" placeholder="Model or SKU" />
+          <label>Operator ID (wallet or account)</label>
+          <input id="regOperatorId" placeholder="0x… or operator ID" />
+          <label>Install date</label>
+          <input type="date" id="regInstallDate" />
+          <button id="btnRegister">Register</button>
+          <div id="outRegister" class="out hidden"></div>
+        </div>
+      </div>
+
+      <div id="viewDetail" class="hidden">
+        <a href="#" class="back-link" id="backToList">← Machines</a>
+        <h2>Machine: <span id="detailMachineId"></span></h2>
+        <div class="card">
+          <h3>Identity (passport)</h3>
+          <div id="detailIdentity" class="out mb-0"></div>
+        </div>
+        <div class="card">
+          <h3>Current score</h3>
+          <div id="detailScore" class="out mb-0">No score yet. Run Compute score below.</div>
+        </div>
+        <div id="explainCard" class="card hidden">
+          <h3>Score explanation</h3>
+          <div class="explain-grid">
+            <div class="explain-section"><h4>Reliability</h4><div id="explainReliability"></div></div>
+            <div class="explain-section"><h4>Risk</h4><div id="explainRisk"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Score history</h3>
+          <table id="historyTable"><thead><tr><th>Date</th><th>Score</th><th>Grade</th><th>Risk</th><th>Max loan</th></tr></thead><tbody id="historyTbody"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Recent events</h3>
+          <table id="eventsTable"><thead><tr><th>Time</th><th>Type</th><th>Source</th></tr></thead><tbody id="eventsTbody"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Compute score (with explainability)</h3>
+          <p style="color:var(--text-secondary);font-size:0.875rem;margin:0 0 16px;">Uses performance data and ingested events. Explanation shows contribution breakdown.</p>
+          <div class="row">
+            <label class="mb-0">Uptime %</label>
+            <label class="mb-0">Tasks completed</label>
+            <label class="mb-0">Acceptance rate</label>
+            <label class="mb-0">Utilization</label>
+          </div>
+          <div class="row">
+            <input type="number" id="perfUptime" min="0" max="100" value="94" />
+            <input type="number" id="perfTasks" min="0" value="50" />
+            <input type="number" id="perfAccept" min="0" max="1" step="0.01" value="0.96" />
+            <input type="number" id="perfUtil" min="0" max="1" step="0.01" value="0.85" />
+          </div>
+          <button id="btnCompute">Compute score</button>
+          <div id="outCompute" class="out hidden"></div>
+        </div>
+        <div class="card">
+          <h3>Ingest events</h3>
+          <label>Event type</label>
+          <select id="evType">
+            <option value="TASK_COMPLETED">TASK_COMPLETED</option>
+            <option value="TASK_ACCEPTED">TASK_ACCEPTED</option>
+            <option value="UPTIME_SNAPSHOT">UPTIME_SNAPSHOT</option>
+            <option value="REVENUE_RECORDED">REVENUE_RECORDED</option>
+          </select>
+          <label>Count</label>
+          <input type="number" id="evCount" min="1" max="100" value="5" />
+          <button id="btnEvents">Send events</button>
+          <div id="outEvents" class="out hidden"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    if (window.location.port === '3001' && !window.MRCB_API_BASE) window.MRCB_API_BASE = window.location.protocol + '//' + window.location.hostname + ':3000';
+    const base = window.MRCB_API_BASE || (() => {
+      const a = window.location;
+      return a.protocol + '//' + a.hostname + (a.port && a.port !== '80' && a.port !== '443' ? ':' + a.port : '');
+    })();
+
+    function showLanding() {
+      document.getElementById('landing').style.display = 'block';
+      document.getElementById('app').classList.remove('visible');
+    }
+    function showApp() {
+      document.getElementById('landing').style.display = 'none';
+      document.getElementById('app').classList.add('visible');
+      loadOverview();
+    }
+    document.getElementById('openDashboardBtn').onclick = (e) => { e.preventDefault(); showApp(); };
+    document.getElementById('heroCta').onclick = (e) => { e.preventDefault(); showApp(); };
+    document.getElementById('complianceCta').onclick = (e) => { e.preventDefault(); showApp(); };
+    document.getElementById('footerDashboard').onclick = (e) => { e.preventDefault(); showApp(); };
+    document.getElementById('navHome').onclick = (e) => { e.preventDefault(); showLanding(); };
+
+    var docsUrl = window.MRCB_DOCS_URL || 'docs.html';
+    var docsTarget = window.MRCB_DOCS_URL ? '_blank' : '_self';
+    var docsRel = window.MRCB_DOCS_URL ? 'noopener' : '';
+    [ 'navDocs', 'heroDocs', 'complianceDocs', 'footerDocs' ].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.href = docsUrl;
+      el.target = docsTarget;
+      if (docsRel) el.rel = docsRel;
+    });
+
+    const viewOverview = document.getElementById('viewOverview');
+    const viewList = document.getElementById('viewList');
+    const viewRegister = document.getElementById('viewRegister');
+    const viewDetail = document.getElementById('viewDetail');
+
+    function setActiveNav(id) {
+      document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    function showView(name) {
+      viewOverview.classList.add('hidden');
+      viewList.classList.add('hidden');
+      viewRegister.classList.add('hidden');
+      viewDetail.classList.add('hidden');
+      if (name === 'overview') { viewOverview.classList.remove('hidden'); setActiveNav('navOverview'); loadOverview(); }
+      else if (name === 'list') { viewList.classList.remove('hidden'); setActiveNav('navList'); loadMachines(); }
+      else if (name === 'register') { viewRegister.classList.remove('hidden'); setActiveNav('navRegister'); }
+      else if (name === 'detail') { viewDetail.classList.remove('hidden'); setActiveNav('navList'); }
+    }
+
+    async function checkApi() {
+      const el = document.getElementById('apiStatus');
+      const text = document.getElementById('apiStatusText');
+      try {
+        const r = await fetch(base + '/health');
+        el.className = 'api-status ' + (r.ok ? 'ok' : 'err');
+        text.textContent = r.ok ? 'API connected' : 'API error';
+      } catch (e) {
+        el.className = 'api-status err';
+        text.textContent = 'Disconnected';
+      }
+    }
+
+    async function loadOverview() {
+      document.getElementById('kpiMachines').textContent = '—';
+      document.getElementById('kpiGradeA').textContent = '—';
+      document.getElementById('kpiLowRisk').textContent = '—';
+      document.getElementById('kpiHighRisk').textContent = '—';
+      try {
+        const r = await fetch(base + '/v1/machines?limit=500');
+        const data = await r.json();
+        const machines = data.machines || [];
+        document.getElementById('kpiMachines').textContent = machines.length;
+        let gradeA = 0, lowRisk = 0, highRisk = 0;
+        for (const m of machines) {
+          const s = await fetch(base + '/v1/scores/' + encodeURIComponent(m.machineId)).then(r => r.ok ? r.json() : null);
+          if (s) {
+            if (s.performanceGrade === 'A') gradeA++;
+            if (s.riskCategory === 'Low') lowRisk++;
+            if (s.riskCategory === 'High' || s.riskCategory === 'VeryHigh') highRisk++;
+          }
+        }
+        document.getElementById('kpiGradeA').textContent = gradeA;
+        document.getElementById('kpiLowRisk').textContent = lowRisk;
+        document.getElementById('kpiHighRisk').textContent = highRisk;
+      } catch (_) {}
+    }
+
+    document.getElementById('navOverview').onclick = (e) => { e.preventDefault(); showView('overview'); };
+    document.getElementById('navList').onclick = (e) => { e.preventDefault(); showView('list'); };
+    document.getElementById('navRegister').onclick = (e) => { e.preventDefault(); showView('register'); };
+    document.getElementById('linkMachines').onclick = (e) => { e.preventDefault(); showView('list'); };
+    document.getElementById('linkRegister').onclick = (e) => { e.preventDefault(); showView('register'); };
+    document.getElementById('backToList').onclick = (e) => { e.preventDefault(); showView('list'); };
+    document.getElementById('listEmptyRegister').onclick = (e) => { e.preventDefault(); showView('register'); };
+
+    async function loadMachines() {
+      const status = document.getElementById('listStatus');
+      const table = document.getElementById('machinesTable');
+      const empty = document.getElementById('listEmpty');
+      const tbody = document.getElementById('machinesTbody');
+      status.textContent = 'Loading…';
+      table.classList.add('hidden');
+      empty.classList.add('hidden');
+      try {
+        const r = await fetch(base + '/v1/machines?limit=100');
+        const data = await r.json();
+        if (!r.ok) { status.textContent = 'Error: ' + (data.error || r.status); return; }
+        const machines = data.machines || [];
+        status.classList.add('hidden');
+        if (machines.length === 0) { empty.classList.remove('hidden'); return; }
+        table.classList.remove('hidden');
+        tbody.innerHTML = '';
+        for (const m of machines) {
+          const scoreRes = await fetch(base + '/v1/scores/' + encodeURIComponent(m.machineId));
+          const score = scoreRes.ok ? await scoreRes.json() : null;
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + escapeHtml(m.machineId) + '</td><td>' + escapeHtml(m.manufacturer) + '</td><td>' + escapeHtml(m.model) + '</td><td>' + escapeHtml(m.operatorId) + '</td>' +
+            '<td>' + (score ? score.reliabilityScore : '—') + '</td><td>' + (score ? '<span class="badge badge-' + score.performanceGrade + '">' + score.performanceGrade + '</span>' : '—') + '</td>' +
+            '<td>' + (score ? '<span class="badge badge-' + score.riskCategory + '">' + score.riskCategory + '</span>' : '—') + '</td>' +
+            '<td><a href="#" class="link detail-link" data-id="' + escapeHtml(m.machineId) + '">View</a></td>';
+          tbody.appendChild(tr);
+        }
+        tbody.querySelectorAll('.detail-link').forEach(a => { a.onclick = (e) => { e.preventDefault(); openDetail(a.dataset.id); }; });
+      } catch (e) {
+        status.textContent = 'Error: ' + e.message;
+      }
+    }
+
+    function escapeHtml(s) { const div = document.createElement('div'); div.textContent = s; return div.innerHTML; }
+
+    let currentDetailId = null;
+    let lastExplanation = null;
+
+    function openDetail(machineId) {
+      currentDetailId = machineId;
+      document.getElementById('detailMachineId').textContent = machineId;
+      document.getElementById('explainCard').classList.add('hidden');
+      lastExplanation = null;
+      showView('detail');
+      loadDetail();
+    }
+
+    function renderExplain(explanation) {
+      if (!explanation) return;
+      const rel = explanation.reliability;
+      const relEl = document.getElementById('explainReliability');
+      relEl.innerHTML = '';
+      if (rel) {
+        ['uptime','acceptance','utilization','tasks'].forEach(k => { const row = document.createElement('div'); row.className = 'explain-row'; row.innerHTML = '<span class="key">' + k + '</span><span class="val">' + rel[k] + '</span>'; relEl.appendChild(row); });
+        const rowP = document.createElement('div'); rowP.className = 'explain-row'; rowP.innerHTML = '<span class="key">penalty</span><span class="val">' + (rel.penalty || 0) + '</span>'; relEl.appendChild(rowP);
+        const rowT = document.createElement('div'); rowT.className = 'explain-row'; rowT.innerHTML = '<span class="key">total</span><span class="val">' + rel.total + '</span>'; relEl.appendChild(rowT);
+      }
+      const risk = explanation.risk;
+      const riskEl = document.getElementById('explainRisk');
+      riskEl.innerHTML = '';
+      if (risk) {
+        ['disputesLost','penalties','penaltyAmount','sybilRisk','anomalyPatterns'].forEach(k => { const row = document.createElement('div'); row.className = 'explain-row'; row.innerHTML = '<span class="key">' + k + '</span><span class="val">' + risk[k] + '</span>'; riskEl.appendChild(row); });
+        const rowC = document.createElement('div'); rowC.className = 'explain-row'; rowC.innerHTML = '<span class="key">category</span><span class="val">' + risk.category + '</span>'; riskEl.appendChild(rowC);
+      } else {
+        riskEl.innerHTML = '<div class="explain-row"><span class="key">—</span><span class="val">No risk inputs</span></div>';
+      }
+      document.getElementById('explainCard').classList.remove('hidden');
+    }
+
+    async function loadDetail() {
+      if (!currentDetailId) return;
+      const id = currentDetailId;
+      try {
+        const [idRes, scoreRes, histRes, evRes] = await Promise.all([
+          fetch(base + '/v1/machines/' + encodeURIComponent(id)),
+          fetch(base + '/v1/scores/' + encodeURIComponent(id)),
+          fetch(base + '/v1/scores/' + encodeURIComponent(id) + '/history?limit=50'),
+          fetch(base + '/v1/events/' + encodeURIComponent(id) + '?limit=20'),
+        ]);
+        const identity = idRes.ok ? await idRes.json() : null;
+        const score = scoreRes.ok ? await scoreRes.json() : null;
+        const hist = histRes.ok ? await histRes.json() : { history: [] };
+        const evData = evRes.ok ? await evRes.json() : { events: [] };
+
+        document.getElementById('detailIdentity').textContent = identity ? JSON.stringify(identity, null, 2) : 'Not found';
+        document.getElementById('detailScore').innerHTML = score ? '<span class="badge badge-' + score.performanceGrade + '">' + score.performanceGrade + '</span> ' + score.reliabilityScore + ' — ' + score.riskCategory + ' — Max loan: ' + score.maxSafeLoan + ' — ' + score.lastUpdated : 'No score yet. Run Compute score below.';
+        if (lastExplanation) renderExplain(lastExplanation);
+
+        const hBody = document.getElementById('historyTbody');
+        hBody.innerHTML = '';
+        (hist.history || []).forEach(h => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + h.lastUpdated + '</td><td>' + h.reliabilityScore + '</td><td>' + h.performanceGrade + '</td><td>' + h.riskCategory + '</td><td>' + h.maxSafeLoan + '</td>';
+          hBody.appendChild(tr);
+        });
+        const eBody = document.getElementById('eventsTbody');
+        eBody.innerHTML = '';
+        (evData.events || []).forEach(ev => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + ev.timestamp + '</td><td>' + escapeHtml(ev.type) + '</td><td>' + escapeHtml(ev.source) + '</td>';
+          eBody.appendChild(tr);
+        });
+      } catch (e) {
+        document.getElementById('detailIdentity').textContent = 'Error: ' + e.message;
+      }
+    }
+
+    document.getElementById('btnRegister').onclick = async () => {
+      const machineId = document.getElementById('regMachineId').value.trim();
+      const manufacturer = document.getElementById('regManufacturer').value.trim();
+      const model = document.getElementById('regModel').value.trim();
+      const operatorId = document.getElementById('regOperatorId').value.trim();
+      const installDate = document.getElementById('regInstallDate').value || new Date().toISOString().slice(0, 10);
+      const out = document.getElementById('outRegister');
+      if (!machineId || !manufacturer || !model || !operatorId) { out.textContent = 'Fill all required fields.'; out.className = 'out err'; out.classList.remove('hidden'); return; }
+      try {
+        const r = await fetch(base + '/v1/machines/register', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ machineId, manufacturer, model, capabilities: ['compute'], installDate, operatorId }),
+        });
+        const j = await r.json();
+        out.textContent = r.ok ? 'Registered: ' + machineId : ('Error: ' + (j.error || j.message || r.status));
+        out.className = 'out ' + (r.ok ? 'ok' : 'err');
+        out.classList.remove('hidden');
+        if (r.ok) { loadMachines(); loadOverview(); showView('list'); }
+      } catch (e) { out.textContent = String(e); out.className = 'out err'; out.classList.remove('hidden'); }
+    };
+
+    document.getElementById('btnCompute').onclick = async () => {
+      if (!currentDetailId) return;
+      const out = document.getElementById('outCompute');
+      out.classList.add('hidden');
+      try {
+        const evRes = await fetch(base + '/v1/events/' + encodeURIComponent(currentDetailId) + '?limit=100');
+        const evData = evRes.ok ? await evRes.json() : { events: [] };
+        const r = await fetch(base + '/v1/scores/compute?explain=true', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            machineId: currentDetailId,
+            performance: {
+              machineId: currentDetailId,
+              uptimePct: Number(document.getElementById('perfUptime').value) || 94,
+              tasksCompleted: Number(document.getElementById('perfTasks').value) || 50,
+              tasksAccepted: 52,
+              acceptanceRate: Number(document.getElementById('perfAccept').value) || 0.96,
+              utilization: Number(document.getElementById('perfUtil').value) || 0.85,
+              window: '30d',
+              timestamp: new Date().toISOString(),
+            },
+            events: (evData.events && evData.events.length) ? evData.events : undefined,
+          }),
+        });
+        const j = await r.json();
+        out.textContent = r.ok ? JSON.stringify(j, null, 2) : ('Error: ' + (j.error || j.message || r.status));
+        out.className = 'out ' + (r.ok ? 'ok' : 'err');
+        out.classList.remove('hidden');
+        if (r.ok) {
+          lastExplanation = j.explanation || null;
+          loadDetail();
+        }
+      } catch (e) { out.textContent = String(e); out.className = 'out err'; out.classList.remove('hidden'); }
+    };
+
+    document.getElementById('btnEvents').onclick = async () => {
+      if (!currentDetailId) return;
+      const count = Math.min(100, Math.max(1, parseInt(document.getElementById('evCount').value, 10) || 5));
+      const type = document.getElementById('evType').value;
+      const out = document.getElementById('outEvents');
+      let sent = 0;
+      for (let i = 0; i < count; i++) {
+        try {
+          const r = await fetch(base + '/v1/events', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ eventId: 'ev-' + currentDetailId + '-' + Date.now() + '-' + i, type, machineId: currentDetailId, timestamp: new Date().toISOString(), source: 'dashboard', payload: { taskId: 't-' + i } }),
+          });
+          if (r.ok) sent++;
+        } catch (_) {}
+      }
+      out.textContent = 'Sent ' + sent + ' events.';
+      out.className = 'out ok';
+      out.classList.remove('hidden');
+      loadDetail();
+    };
+
+    checkApi();
+    setInterval(checkApi, 30000);
+  </script>
+</body>
+</html>

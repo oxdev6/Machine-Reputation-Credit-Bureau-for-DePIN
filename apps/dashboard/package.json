@@ -1,0 +1,9 @@
+{
+  "name": "@mrcb/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "serve": "npx serve . -l 3001",
+    "dev": "pnpm serve"
+  }
+}

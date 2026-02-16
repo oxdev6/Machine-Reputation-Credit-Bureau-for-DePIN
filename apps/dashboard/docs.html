@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Documentation — MRC Bureau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #059669;
+      --red: #dc2626;
+      --surface: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+      font-size: 16px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 20%, #7c3aed 40%, #5b21b6 60%, #4338ca 80%, #6366f1 100%);
+      background-size: 400% 400%;
+      background-attachment: fixed;
+      animation: bg-wave 12s ease-in-out infinite;
+      position: relative;
+    }
+    @keyframes bg-wave {
+      0%, 100% { background-position: 0% 50%; }
+      25% { background-position: 100% 80%; }
+      50% { background-position: 100% 50%; }
+      75% { background-position: 0% 20%; }
+    }
+    .wrap { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 0 24px 80px; }
+    .header-bar {
+      background: rgba(255,255,255,.95);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .header-inner a { color: var(--text); text-decoration: none; font-weight: 600; }
+    .header-inner a:hover { color: var(--accent); }
+    .doc-title { font-size: 1.125rem; }
+    .back-link { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; color: var(--muted); }
+    .back-link:hover { color: var(--accent); }
+    .doc-body { padding-top: 40px; }
+    .doc-body h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 8px; color: var(--text); }
+    .doc-body .lead { font-size: 1.125rem; color: var(--text-secondary); margin: 0 0 40px; }
+    .doc-section {
+      background: rgba(255,255,255,.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    }
+    .doc-section h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 16px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .doc-section h3 { font-size: 1rem; font-weight: 600; margin: 24px 0 10px; color: var(--text); }
+    .doc-section p { margin: 0 0 12px; color: var(--text-secondary); font-size: 0.9375rem; }
+    .doc-section ul { margin: 0 0 16px; padding-left: 22px; color: var(--text-secondary); font-size: 0.9375rem; }
+    .doc-section li { margin-bottom: 6px; }
+    .doc-section code, .endpoint { font-family: ui-monospace, monospace; font-size: 0.8125rem; background: var(--surface); padding: 2px 8px; border-radius: 6px; color: var(--text); }
+    .endpoint { display: block; margin: 8px 0; padding: 10px 14px; }
+    .endpoint.get { border-left: 3px solid var(--green); }
+    .endpoint.post { border-left: 3px solid var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin: 12px 0; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    td { color: var(--text-secondary); }
+    pre { background: var(--surface); padding: 16px; border-radius: 10px; overflow-x: auto; font-size: 0.8125rem; margin: 12px 0; border: 1px solid var(--border); }
+    pre code { background: none; padding: 0; }
+    .toc { margin-bottom: 32px; }
+    .toc a { display: block; padding: 6px 0; color: var(--text-secondary); text-decoration: none; font-size: 0.9375rem; }
+    .toc a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="header-bar">
+    <div class="header-inner">
+      <span class="doc-title">MRC Bureau — Documentation</span>
+      <a href="index.html" class="back-link">← Back to app</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="doc-body">
+      <h1>Documentation</h1>
+      <p class="lead">Everything you need to integrate with the Machine Reputation & Credit Bureau: API, dashboard, scoring, and explainability.</p>
+
+      <nav class="doc-section toc">
+        <h2>Contents</h2>
+        <a href="#overview">Overview</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#api">API reference</a>
+        <a href="#dashboard">Dashboard guide</a>
+        <a href="#scoring">Scoring & explainability</a>
+        <a href="#weights">Algorithm weights</a>
+      </nav>
+
+      <section class="doc-section" id="overview">
+        <h2>Overview</h2>
+        <p>MRC Bureau is the trust layer that turns machines into creditworthy entities. It turns raw machine activity into <strong>reliability scores</strong>, <strong>performance grades</strong> (A–D), <strong>risk categories</strong> (Low to Very high), and <strong>credit suggestions</strong> (max safe loan, insurance multiplier) so lenders and insurers can make decisions with transparency.</p>
+        <ul>
+          <li><strong>Explainable:</strong> Every score can return a contribution breakdown (uptime, acceptance, utilization, tasks, risk factors) for compliance and fair lending.</li>
+          <li><strong>API-first:</strong> REST API for machines, scores, and events. Optional SDK for dApps.</li>
+          <li><strong>Dashboard:</strong> Static app for operators: register machines, view scores, compute scores with explanation, ingest events.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="quick-start">
+        <h2>Quick start</h2>
+        <h3>1. Run the API</h3>
+        <p>From the repo root:</p>
+        <pre><code>pnpm --filter api dev</code></pre>
+        <p>API runs at <code>http://localhost:3000</code>. Health: <code>GET /health</code>.</p>
+        <h3>2. Run the dashboard</h3>
+        <pre><code>pnpm --filter @mrcb/dashboard serve</code></pre>
+        <p>Dashboard at <code>http://localhost:3001</code>. It automatically uses <code>http://localhost:3000</code> as the API base when served on port 3001.</p>
+        <h3>3. Point the dashboard to your API (optional)</h3>
+        <p>If the dashboard is on another origin, set the API base before load. In <code>index.html</code> (or your host), add before the main script:</p>
+        <pre><code>&lt;script&gt;window.MRCB_API_BASE = 'https://your-api.example.com';&lt;/script&gt;</code></pre>
+        <h3>4. Register a machine and compute a score</h3>
+        <p>Use the dashboard <strong>Register machine</strong> to add a machine passport, then open the machine and click <strong>Compute score</strong>. Or call the API directly (see API reference below).</p>
+      </section>
+
+      <section class="doc-section" id="api">
+        <h2>API reference</h2>
+        <p>Base URL: your API origin (e.g. <code>http://localhost:3000</code>). Rate limit: 100 req/min per IP unless configured otherwise.</p>
+        <h3>Health</h3>
+        <span class="endpoint get">GET /health</span>
+        <p>Returns service status and version.</p>
+        <h3>Machines (passport)</h3>
+        <span class="endpoint get">GET /v1/machines</span>
+        <p>List machines (optional <code>?limit=100</code>).</p>
+        <span class="endpoint get">GET /v1/machines/:machineId</span>
+        <p>Return machine identity (passport) for one machine.</p>
+        <span class="endpoint post">POST /v1/machines/register</span>
+        <p>Register a machine. Body: <code>MachineIdentity</code> — <code>machineId</code>, <code>manufacturer</code>, <code>model</code>, <code>operatorId</code>, <code>installDate</code>, optional <code>capabilities</code>.</p>
+        <h3>Scores</h3>
+        <span class="endpoint get">GET /v1/scores/:machineId</span>
+        <p>Current score: reliability, grade, risk category, maxSafeLoan, insuranceMultiplier, algorithmVersion.</p>
+        <span class="endpoint get">GET /v1/scores/:machineId/history?limit=100</span>
+        <p>Score history for the machine.</p>
+        <span class="endpoint post">POST /v1/scores/compute?explain=true</span>
+        <p>Compute and store a score. Body: <code>{ machineId, performance, financial?, risk?, events? }</code>. Add <code>?explain=true</code> (or <code>includeExplanation: true</code> in body) to get <code>explanation.reliability</code> and <code>explanation.risk</code> (contribution breakdown).</p>
+        <p><strong>Performance</strong> must include: <code>machineId</code>, <code>uptimePct</code> (0–100), <code>tasksCompleted</code>, <code>tasksAccepted</code>, <code>acceptanceRate</code> (0–1), <code>utilization</code> (0–1), <code>window</code> (e.g. "30d"), <code>timestamp</code> (ISO).</p>
+        <h3>Events</h3>
+        <span class="endpoint post">POST /v1/events</span>
+        <p>Ingest one event. Body: <code>IngestEvent</code> (machineId, type, payload, timestamp).</p>
+        <span class="endpoint get">GET /v1/events/:machineId?limit=500</span>
+        <p>List events for a machine (for debugging or aggregation).</p>
+      </section>
+
+      <section class="doc-section" id="dashboard">
+        <h2>Dashboard guide</h2>
+        <p>The dashboard is a single-page app. Use it to manage machines, view scores, and inspect explainability.</p>
+        <ul>
+          <li><strong>Overview:</strong> KPIs — registered machines, Grade A count, Low risk, High/Very high risk. API connection status in the sidebar.</li>
+          <li><strong>Machines:</strong> List all machines with grade and risk. Click a row to open machine detail.</li>
+          <li><strong>Register machine:</strong> Add a new machine (machineId, manufacturer, model, operatorId, install date).</li>
+          <li><strong>Machine detail:</strong> Identity, current score, score history, recent events. From here you can <strong>Compute score</strong> (with optional explain) and <strong>Send events</strong>.</li>
+          <li><strong>Compute score:</strong> Enter performance (uptime %, tasks, acceptance rate, utilization) and optionally risk/financial. Check “Include explanation” to see reliability and risk factor breakdowns.</li>
+          <li><strong>Explainability panel:</strong> After computing with explanation, the page shows contribution breakdown — uptime, acceptance, utilization, tasks, penalty (reliability) and disputes, penalties, sybil, anomalies, category (risk).</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="scoring">
+        <h2>Scoring & explainability</h2>
+        <p>Each score includes:</p>
+        <table>
+          <thead><tr><th>Output</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>reliabilityScore</td><td>0–100</td></tr>
+            <tr><td>performanceGrade</td><td>A (≥90), B (≥75), C (≥60), D (&lt;60)</td></tr>
+            <tr><td>riskCategory</td><td>Low, Medium, High, VeryHigh</td></tr>
+            <tr><td>maxSafeLoan</td><td>Suggested max loan from revenue and risk</td></tr>
+            <tr><td>insuranceMultiplier</td><td>Suggested premium multiplier</td></tr>
+            <tr><td>algorithmVersion</td><td>e.g. 1.0.0 — stored with every score for audits</td></tr>
+          </tbody>
+        </table>
+        <p>Use <code>POST /v1/scores/compute?explain=true</code> to get a contribution breakdown so you can see exactly how uptime, acceptance, utilization, tasks, and risk factors add up. This supports compliance and fair lending review.</p>
+      </section>
+
+      <section class="doc-section" id="weights">
+        <h2>Algorithm weights</h2>
+        <p>Reliability score is the sum of four weighted components (then minus a risk penalty if provided):</p>
+        <table>
+          <thead><tr><th>Feature</th><th>Weight</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>uptimePct</td><td>35%</td><td>Up to 35 points</td></tr>
+            <tr><td>acceptanceRate</td><td>25%</td><td>Up to 25 points</td></tr>
+            <tr><td>utilization</td><td>20%</td><td>Up to 20 points</td></tr>
+            <tr><td>tasksCompleted</td><td>20%</td><td>Normalized; up to 20 points</td></tr>
+          </tbody>
+        </table>
+        <p>Risk category is derived from a risk score (disputes, penalties, penalty amount, sybil risk, anomaly patterns). Thresholds: VeryHigh ≥ 60, High ≥ 35, Medium ≥ 15, Low &lt; 15.</p>
+        <p>Exact contribution values for a given score are returned when you compute with <code>explain=true</code>.</p>
+      </section>
+
+      <section class="doc-section">
+        <h2>More resources</h2>
+        <p>For architecture, data model, model development, and troubleshooting, see the repository <code>docs/</code> folder (e.g. on GitHub: README, docs/API.md, docs/feature_definitions.md, docs/model_development.md).</p>
+        <p><a href="index.html">← Back to app</a></p>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

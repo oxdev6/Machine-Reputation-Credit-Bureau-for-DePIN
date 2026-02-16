@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Machine Reputation & Credit Bureau</title>
+  <style>
+    :root { --bg: #0f0f12; --card: #1a1a1f; --border: #2a2a32; --text: #e8e8ed; --muted: #888; --accent: #6366f1; --green: #86efac; --red: #fca5a5; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.5; }
+    .container { max-width: 900px; margin: 0 auto; padding: 24px; }
+    header { border-bottom: 1px solid var(--border); padding: 16px 0; margin-bottom: 24px; }
+    header h1 { font-size: 1.25rem; margin: 0; font-weight: 600; }
+    header p { margin: 4px 0 0; font-size: 0.875rem; color: var(--muted); }
+    nav { margin-bottom: 24px; }
+    nav a { color: var(--accent); text-decoration: none; margin-right: 16px; font-size: 0.9375rem; }
+    nav a:hover { text-decoration: underline; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    section h2 { font-size: 1rem; margin: 0 0 16px; font-weight: 600; }
+    label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.875rem; }
+    input, select, textarea, button { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 0.9375rem; margin-bottom: 12px; }
+    button { background: var(--accent); border: none; cursor: pointer; font-weight: 600; }
+    button:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: var(--border); }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 140px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 500; }
+    .badge-A { background: #166534; color: var(--green); }
+    .badge-B { background: #1e3a8a; color: #93c5fd; }
+    .badge-C { background: #854d0e; color: #fde047; }
+    .badge-D { background: #7f1d1d; color: var(--red); }
+    .badge-Low { background: #166534; color: var(--green); }
+    .badge-Medium { background: #854d0e; color: #fde047; }
+    .badge-High { background: #7f1d1d; color: var(--red); }
+    .badge-VeryHigh { background: #4c1d1d; color: var(--red); }
+    .out { white-space: pre-wrap; word-break: break-all; font-size: 0.8125rem; background: var(--bg); padding: 12px; border-radius: 8px; margin-top: 8px; max-height: 200px; overflow: auto; }
+    .ok { color: var(--green); }
+    .err { color: var(--red); }
+    .hidden { display: none; }
+    .mb-0 { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Machine Reputation & Credit Bureau</h1>
+      <p id="apiBase">API: …</p>
+    </header>
+    <nav>
+      <a href="#" id="navList">Machines</a>
+      <a href="#" id="navRegister">Register machine</a>
+    </nav>
+
+    <div id="viewList">
+      <section>
+        <h2>Registered machines</h2>
+        <p id="listStatus" class="muted">Loading…</p>
+        <table id="machinesTable" class="hidden">
+          <thead><tr><th>Machine ID</th><th>Manufacturer</th><th>Model</th><th>Operator</th><th>Score</th><th>Grade</th><th>Risk</th><th></th></tr></thead>
+          <tbody id="machinesTbody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <div id="viewRegister" class="hidden">
+      <section>
+        <h2>Register machine</h2>
+        <label>Machine ID</label>
+        <input id="regMachineId" placeholder="Unique identifier (e.g. device-001)" />
+        <label>Manufacturer</label>
+        <input id="regManufacturer" placeholder="Manufacturer name" />
+        <label>Model</label>
+        <input id="regModel" placeholder="Model or SKU" />
+        <label>Operator ID (wallet or account)</label>
+        <input id="regOperatorId" placeholder="0x… or operator ID" />
+        <label>Install date</label>
+        <input type="date" id="regInstallDate" />
+        <button id="btnRegister">Register</button>
+        <div id="outRegister" class="out hidden"></div>
+      </section>
+    </div>
+
+    <div id="viewDetail" class="hidden">
+      <section>
+        <h2>Machine: <span id="detailMachineId"></span></h2>
+        <div id="detailIdentity" class="out mb-0"></div>
+      </section>
+      <section>
+        <h2>Current score</h2>
+        <div id="detailScore" class="out mb-0">No score yet. Run Compute score below.</div>
+      </section>
+      <section>
+        <h2>Score history</h2>
+        <table id="historyTable"><thead><tr><th>Date</th><th>Score</th><th>Grade</th><th>Risk</th><th>Max loan</th></tr></thead><tbody id="historyTbody"></tbody></table>
+      </section>
+      <section>
+        <h2>Recent events</h2>
+        <table id="eventsTable"><thead><tr><th>Time</th><th>Type</th><th>Source</th></tr></thead><tbody id="eventsTbody"></tbody></table>
+      </section>
+      <section>
+        <h2>Compute score</h2>
+        <p style="color:var(--muted);font-size:0.875rem;">Uses performance data and ingested events (fraud layer runs when events exist).</p>
+        <div class="row">
+          <label class="mb-0">Uptime %</label>
+          <label class="mb-0">Tasks completed</label>
+          <label class="mb-0">Acceptance rate</label>
+          <label class="mb-0">Utilization</label>
+        </div>
+        <div class="row">
+          <input type="number" id="perfUptime" min="0" max="100" value="94" />
+          <input type="number" id="perfTasks" min="0" value="50" />
+          <input type="number" id="perfAccept" min="0" max="1" step="0.01" value="0.96" />
+          <input type="number" id="perfUtil" min="0" max="1" step="0.01" value="0.85" />
+        </div>
+        <button id="btnCompute">Compute score</button>
+        <div id="outCompute" class="out hidden"></div>
+      </section>
+      <section>
+        <h2>Ingest events</h2>
+        <label>Event type</label>
+        <select id="evType">
+          <option value="TASK_COMPLETED">TASK_COMPLETED</option>
+          <option value="TASK_ACCEPTED">TASK_ACCEPTED</option>
+          <option value="UPTIME_SNAPSHOT">UPTIME_SNAPSHOT</option>
+          <option value="REVENUE_RECORDED">REVENUE_RECORDED</option>
+        </select>
+        <label>Count to send</label>
+        <input type="number" id="evCount" min="1" max="100" value="5" />
+        <button id="btnEvents">Send events</button>
+        <div id="outEvents" class="out hidden"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const base = (() => {
+      const a = window.location;
+      return a.protocol + '//' + a.hostname + (a.port && a.port !== '80' && a.port !== '443' ? ':' + a.port : '') + (a.pathname.replace(/\/dashboard\/?.*$/, '') || '');
+    })();
+    document.getElementById('apiBase').textContent = 'API: ' + base;
+
+    const viewList = document.getElementById('viewList');
+    const viewRegister = document.getElementById('viewRegister');
+    const viewDetail = document.getElementById('viewDetail');
+
+    function showView(name) {
+      viewList.classList.add('hidden');
+      viewRegister.classList.add('hidden');
+      viewDetail.classList.add('hidden');
+      if (name === 'list') viewList.classList.remove('hidden');
+      else if (name === 'register') viewRegister.classList.remove('hidden');
+      else if (name === 'detail') viewDetail.classList.remove('hidden');
+    }
+
+    document.getElementById('navList').onclick = (e) => { e.preventDefault(); showView('list'); loadMachines(); };
+    document.getElementById('navRegister').onclick = (e) => { e.preventDefault(); showView('register'); };
+
+    async function loadMachines() {
+      const status = document.getElementById('listStatus');
+      const table = document.getElementById('machinesTable');
+      const tbody = document.getElementById('machinesTbody');
+      try {
+        const r = await fetch(base + '/v1/machines?limit=100');
+        const data = await r.json();
+        if (!r.ok) { status.textContent = 'Error: ' + (data.error || r.status); status.classList.remove('hidden'); table.classList.add('hidden'); return; }
+        const machines = data.machines || [];
+        status.classList.add('hidden');
+        if (machines.length === 0) { status.textContent = 'No machines registered.'; status.classList.remove('hidden'); table.classList.add('hidden'); return; }
+        table.classList.remove('hidden');
+        tbody.innerHTML = '';
+        for (const m of machines) {
+          const scoreRes = await fetch(base + '/v1/scores/' + encodeURIComponent(m.machineId));
+          const score = scoreRes.ok ? await scoreRes.json() : null;
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + escapeHtml(m.machineId) + '</td><td>' + escapeHtml(m.manufacturer) + '</td><td>' + escapeHtml(m.model) + '</td><td>' + escapeHtml(m.operatorId) + '</td>' +
+            '<td>' + (score ? score.reliabilityScore : '—') + '</td><td>' + (score ? '<span class="badge badge-' + score.performanceGrade + '">' + score.performanceGrade + '</span>' : '—') + '</td>' +
+            '<td>' + (score ? '<span class="badge badge-' + score.riskCategory + '">' + score.riskCategory + '</span>' : '—') + '</td>' +
+            '<td><a href="#" class="detail-link" data-id="' + escapeHtml(m.machineId) + '">View</a></td>';
+          tbody.appendChild(tr);
+        }
+        tbody.querySelectorAll('.detail-link').forEach(a => {
+          a.onclick = (e) => { e.preventDefault(); openDetail(a.dataset.id); };
+        });
+      } catch (e) {
+        status.textContent = 'Error: ' + e.message;
+        status.classList.remove('hidden');
+        table.classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    let currentDetailId = null;
+    function openDetail(machineId) {
+      currentDetailId = machineId;
+      document.getElementById('detailMachineId').textContent = machineId;
+      showView('detail');
+      loadDetail();
+    }
+
+    async function loadDetail() {
+      if (!currentDetailId) return;
+      const id = currentDetailId;
+      try {
+        const [idRes, scoreRes, histRes, evRes] = await Promise.all([
+          fetch(base + '/v1/machines/' + encodeURIComponent(id)),
+          fetch(base + '/v1/scores/' + encodeURIComponent(id)),
+          fetch(base + '/v1/scores/' + encodeURIComponent(id) + '/history?limit=50'),
+          fetch(base + '/v1/events/' + encodeURIComponent(id) + '?limit=20'),
+        ]);
+        const identity = idRes.ok ? await idRes.json() : null;
+        const score = scoreRes.ok ? await scoreRes.json() : null;
+        const hist = histRes.ok ? await histRes.json() : { history: [] };
+        const evData = evRes.ok ? await evRes.json() : { events: [] };
+
+        document.getElementById('detailIdentity').textContent = identity ? JSON.stringify(identity, null, 2) : 'Not found';
+        document.getElementById('detailScore').innerHTML = score ? '<span class="badge badge-' + score.performanceGrade + '">' + score.performanceGrade + '</span> ' + score.reliabilityScore + ' — ' + score.riskCategory + ' — Max loan: ' + score.maxSafeLoan + ' — Updated: ' + score.lastUpdated : 'No score yet. Run Compute score below.';
+
+        const hBody = document.getElementById('historyTbody');
+        hBody.innerHTML = '';
+        (hist.history || []).forEach(h => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + h.lastUpdated + '</td><td>' + h.reliabilityScore + '</td><td>' + h.performanceGrade + '</td><td>' + h.riskCategory + '</td><td>' + h.maxSafeLoan + '</td>';
+          hBody.appendChild(tr);
+        });
+
+        const eBody = document.getElementById('eventsTbody');
+        eBody.innerHTML = '';
+        (evData.events || []).forEach(ev => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + ev.timestamp + '</td><td>' + escapeHtml(ev.type) + '</td><td>' + escapeHtml(ev.source) + '</td>';
+          eBody.appendChild(tr);
+        });
+      } catch (e) {
+        document.getElementById('detailIdentity').textContent = 'Error: ' + e.message;
+      }
+    }
+
+    document.getElementById('btnRegister').onclick = async () => {
+      const machineId = document.getElementById('regMachineId').value.trim();
+      const manufacturer = document.getElementById('regManufacturer').value.trim();
+      const model = document.getElementById('regModel').value.trim();
+      const operatorId = document.getElementById('regOperatorId').value.trim();
+      const installDate = document.getElementById('regInstallDate').value || new Date().toISOString().slice(0, 10);
+      const out = document.getElementById('outRegister');
+      if (!machineId || !manufacturer || !model || !operatorId) { out.textContent = 'Fill all required fields.'; out.className = 'out err'; out.classList.remove('hidden'); return; }
+      try {
+        const r = await fetch(base + '/v1/machines/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ machineId, manufacturer, model, capabilities: ['compute'], installDate, operatorId }),
+        });
+        const j = await r.json();
+        out.textContent = r.ok ? 'Registered: ' + machineId : ('Error: ' + (j.error || j.message || r.status));
+        out.className = 'out ' + (r.ok ? 'ok' : 'err');
+        out.classList.remove('hidden');
+        if (r.ok) { loadMachines(); showView('list'); }
+      } catch (e) { out.textContent = String(e); out.className = 'out err'; out.classList.remove('hidden'); }
+    };
+
+    document.getElementById('btnCompute').onclick = async () => {
+      if (!currentDetailId) return;
+      const out = document.getElementById('outCompute');
+      try {
+        const evRes = await fetch(base + '/v1/events/' + encodeURIComponent(currentDetailId) + '?limit=100');
+        const evData = evRes.ok ? await evRes.json() : { events: [] };
+        const r = await fetch(base + '/v1/scores/compute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            machineId: currentDetailId,
+            performance: {
+              machineId: currentDetailId,
+              uptimePct: Number(document.getElementById('perfUptime').value) || 94,
+              tasksCompleted: Number(document.getElementById('perfTasks').value) || 50,
+              tasksAccepted: 52,
+              acceptanceRate: Number(document.getElementById('perfAccept').value) || 0.96,
+              utilization: Number(document.getElementById('perfUtil').value) || 0.85,
+              window: '30d',
+              timestamp: new Date().toISOString(),
+            },
+            events: (evData.events && evData.events.length) ? evData.events : undefined,
+          }),
+        });
+        const j = await r.json();
+        out.textContent = r.ok ? JSON.stringify(j, null, 2) : ('Error: ' + (j.error || j.message || r.status));
+        out.className = 'out ' + (r.ok ? 'ok' : 'err');
+        out.classList.remove('hidden');
+        if (r.ok) loadDetail();
+      } catch (e) { out.textContent = String(e); out.className = 'out err'; out.classList.remove('hidden'); }
+    };
+
+    document.getElementById('btnEvents').onclick = async () => {
+      if (!currentDetailId) return;
+      const count = Math.min(100, Math.max(1, parseInt(document.getElementById('evCount').value, 10) || 5));
+      const type = document.getElementById('evType').value;
+      const out = document.getElementById('outEvents');
+      let sent = 0;
+      for (let i = 0; i < count; i++) {
+        try {
+          const r = await fetch(base + '/v1/events', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              eventId: 'ev-' + currentDetailId + '-' + Date.now() + '-' + i,
+              type,
+              machineId: currentDetailId,
+              timestamp: new Date().toISOString(),
+              source: 'dashboard',
+              payload: { taskId: 't-' + i },
+            }),
+          });
+          if (r.ok) sent++;
+        } catch (_) {}
+      }
+      out.textContent = 'Sent ' + sent + ' events.';
+      out.className = 'out ok';
+      out.classList.remove('hidden');
+      loadDetail();
+    };
+
+    loadMachines();
+  </script>
+</body>
+</html>
